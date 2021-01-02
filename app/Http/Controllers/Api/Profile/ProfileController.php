@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Http\Controllers\Api\Profile;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
+class ProfileController extends Controller
+{
+  public function get_profile()
+  {
+    $user = Auth::user();
+    return response()->json([
+      'code'   => 200,
+      'success'=>[
+          'msg' => 'Success'
+      ],
+      'data' => $user
+    ]);
+  }
+
+  public function update(Request $request)
+  {
+    $user = Auth::user();
+    if(!empty($request['username'])){
+      $user->username = $request['username'];
+    }
+    if(!empty($request['firstname'])){
+      $user->firstname = $request['firstname'];
+    }
+    if(!empty($request['lastname'])){
+      $user->lastname = $request['lastname'];
+    }
+    if(!empty($request['description'])){
+      $user->description = $request['description'];
+    }
+    if(!empty($request['country'])){
+      $user->country = $request['country'];
+    }
+    if(!empty($request['city'])){
+      $user->city = $request['city'];
+    }
+    if(!empty($request['birthday'])){
+      $user->birthday = explode('T', $request['birthday'])[0];
+    }
+    if(!empty($request['image'])){
+
+      $fileName = time().'.'.$request->image->extension();
+      try{
+        $filePath = 'uploads/profile/';
+        $request->image->move(public_path($filePath), $fileName);
+        $file = $filePath . $fileName;
+        $user->image = $file;
+      }catch (Exception $e){
+        return response()->json([
+          'code' => 500,
+          'error'=>[
+            'msg' => 'Server error.'
+          ]
+        ]);
+      }
+    }
+    try{
+      $user->save();
+      return response()->json([
+        'code'   => 200,
+        'success'=>[
+          'msg'  => 'Success',
+        ],
+        'data' => $user,
+      ]);
+    }catch (QueryException $e){
+      return response()->json([
+        'code' => 500,
+        'error'=>[
+          'msg'  => 'Server error.',
+        ]
+      ]);
+    }
+  }
+
+  public function delete()
+  {
+    $user = Auth::user();
+    $user->status = '4';
+    try{
+      $user->save();
+      return response()->json([
+        'code' => 200,
+        'success'=>[
+          'msg' => 'Success',
+        ]
+      ]);
+    }catch (QueryException $e){
+      return response()->json([
+        'code' => 500,
+        'error'=>[
+          'msg'  => 'Server error.',
+        ]
+      ]);
+    }
+  }
+}
