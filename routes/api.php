@@ -36,6 +36,7 @@ Route::post('frime/invites',         'Api\Frime\FrimeController@get_invites');
 Route::post('frime/invite',   'Api\Frime\FrimeController@invite');
 Route::post('frime/block',    'Api\Frime\FrimeController@block');
 Route::post('frime/enter',    'Api\Frime\FrimeController@enter');
+Route::post('frime/accept',    'Api\Frime\FrimeController@accept');
 Route::post('frime/cancel',    'Api\Frime\FrimeController@cancel');
 //comment
 Route::post('comment/create', 'Api\Comment\CommentController@create');
@@ -47,7 +48,8 @@ Route::post('comment/delete', 'Api\Comment\CommentController@delete');
 //Push
     Route::post('push/register','Api\Push\PushController@deviceRegister');
     Route::post('push/test','Api\Push\PushController@testPush');
-
+    Route::post('push/notifications','Api\Push\PushController@get_notifications');
+    Route::post('push/DeleteNotifications','Api\Push\PushController@delete_notifications');
 });
 
 

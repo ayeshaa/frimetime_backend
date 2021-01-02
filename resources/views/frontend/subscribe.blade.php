@@ -50,6 +50,9 @@
             <button class="progress-button" type="submit" id="verify_button">Subscribe Now</button>
           </div>
         </form>
+        <div class="text-center mt-3">
+          <a href="https://frimetime.web.app" target="_blank" class="btn btn-dark btn-xl text-uppercase" style="background: #333">Get the app now!</a>
+        </div>
       </div>
     </div>
   </div>

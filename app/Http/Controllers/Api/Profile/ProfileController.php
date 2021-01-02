@@ -49,9 +49,9 @@ class ProfileController extends Controller
 
       $fileName = time().'.'.$request->image->extension();
       try{
-        $filePath = 'uploads/profile/';
+        $filePath = '../../../htdocs/uploads/profile/';
         $request->image->move(public_path($filePath), $fileName);
-        $file = $filePath . $fileName;
+        $file = 'uploads/profile/'. $fileName;
         $user->image = $file;
       }catch (Exception $e){
         return response()->json([

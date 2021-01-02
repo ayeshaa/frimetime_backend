@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Api\Push;
 
 use App\Http\Controllers\Controller;
 use App\User;
+use App\Notification;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+
 
 class PushController extends Controller
 {
@@ -14,7 +17,6 @@ class PushController extends Controller
     {
 
     }
-
     public function deviceRegister(Request $request)
     {
         $validator = Validator::make($request->all(), [
@@ -72,6 +74,76 @@ class PushController extends Controller
         return $response;
     }
 
+//get notification list
+    public function get_notifications(Request $request)
+    {
+        $user = Auth::user();
+        $user_id = $user['id'];
+        
+         $notifications = Notification::where(['toUserID' => $user_id])->orderBy('updated_at', 'desc')->get();
+                return response()->json([
+                    'code' => 200,
+                    'success' => [
+                        'msg' => "Success"
+                    ],
+                    'data' => [
+                        'notifications' => $notifications,
+                    ]
+                ]);
+            
+    }
+    public function delete_notifications(Request $request)
+    {
+    $user = Auth::user();
+        $user_id = $user['id'];
+        $notification_id = $request['id'];
+        if (empty($notification_id)) {
+            return response()->json([
+                'code' => 400,
+                'error' => [
+                    'notification_id' => [
+                        'notification_id is required field.'
+                    ]
+                ]
+            ]);
+        }
+          try {
+            $notification = Notification::where(['id' => $notification_id])->get()->first();
+            if (empty($notification)) {
+                return response()->json([
+                    'code' => 422,
+                    'error' => [
+                        'notification_id' => [
+                            'notification_id is not correct. or You can\'t delete this.'
+                        ]
+                    ]
+                ]);
+            }
+            $result = $notification->delete();
+            if ($result == 1) {
+                return \response()->json([
+                    'code' => 200,
+                    'success' => [
+                        'msg' => 'Success'
+                    ]
+                ]);
+            } else {
+                return \response()->json([
+                    'code' => 422,
+                    'error' => [
+                        'msg' => 'no comment.'
+                    ]
+                ]);
+            }
+        } catch (QueryException $e) {
+            return \response()->json([
+                'code' => 500,
+                'error' => [
+                    'msg' => 'Server error.'
+                ]
+            ]);
+        }
+    }
     public function testPush(Request $request)
     {
        $response = $this->send_push(

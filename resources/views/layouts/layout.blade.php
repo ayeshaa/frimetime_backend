@@ -58,6 +58,7 @@
   <!-- Head Libs -->
   {{--<script src="{{asset('assets/vendor/modernizr/modernizr.min.js')}}"></script>--}}
   <script data-ad-client="ca-pub-6185412474788744" async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+
 </head>
 <body data-target="#header" data-spy="scroll" data-offset="100">
 
@@ -115,7 +116,7 @@
 <script src="{{asset('assets/js/theme.init.js')}}"></script>
 
 @yield('js')
-<!-- Google Analytics: Change UA-XXXXX-X to be your site's ID. Go to http://www.google.com/analytics/ for more information.
+<!-- Google Analytics: Change UA-XXXXX-X to be your site's ID. Go to http://www.google.com/analytics/ for more information. -->
 <script>
   (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
   (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
@@ -125,7 +126,7 @@
   ga('create', 'UA-12345678-1', 'auto');
   ga('send', 'pageview');
 </script>
- -->
+
 
 
 </body>

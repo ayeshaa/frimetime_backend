@@ -1,0 +1,7 @@
+/* Add here all your CSS customizations */
+.g-recaptcha{
+  justify-content: center;
+  display: flex;
+  margin-top: 10px;
+  margin-bottom: 10px;
+}

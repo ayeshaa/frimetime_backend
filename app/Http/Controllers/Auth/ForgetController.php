@@ -45,7 +45,7 @@ class ForgetController extends Controller
     $data = $request->validate([
       'token' => 'required|string',
       'password' => 'required|confirmed|min:8',
-      'g-recaptcha-response' => 'required|captcha',
+      'g-recaptcha-response' => 'required',
     ]);
     $token = $data['token'];
     $user = User::where(['verify_token'=>$token])->get()->first();

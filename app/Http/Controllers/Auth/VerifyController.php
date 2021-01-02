@@ -40,9 +40,10 @@ class VerifyController extends Controller
 //check
   public function check(Request $request)
   {
+
     $validator = Validator::make($request->all(),[
       'token' => 'required|string',
-      'g-recaptcha-response' => 'required|captcha',
+      'g-recaptcha-response' => 'required',
     ]);
     if($validator->fails()){
       return response()->json([
@@ -52,7 +53,9 @@ class VerifyController extends Controller
       ], 200);
     }
     $token = $request['token'];
+    
     $user = User::where(['verify_token'=>$token])->get()->first();
+
     if (empty($user)){
       return response()->json([
         'type' => 'error',
@@ -60,6 +63,7 @@ class VerifyController extends Controller
         'msg'  => 'This token was expired.'
       ],200);
     }else{
+
       if($user->verify_token == $token){
         $new_token = $this->create_verify_code();
         $user->verify_token = $new_token;
