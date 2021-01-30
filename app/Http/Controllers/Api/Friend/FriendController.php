@@ -93,7 +93,8 @@ class FriendController extends Controller
                  Notification::create([
                     'todeviceKey' =>  $friend['deviceKey'],
                     'toUserID' => $touserID,
-                    'message' => $dataString  
+                    'message' => $dataString,
+                    'type' => "Request"
                 ]);
                 
                 return response()->json([
@@ -184,7 +185,7 @@ class FriendController extends Controller
                  Notification::create([
                     'todeviceKey' =>  $to,
                     'toUserID' => $touserID,
-                    'message' => $dataString  
+                    'message' => $dataString,
                 ]);
             return \response()->json([
                 'code' => 200,
@@ -219,16 +220,27 @@ class FriendController extends Controller
                 $friends = $friends->where('status', '0')->get();
             }
         } else {
-            $friends = FriendsList::where(['user_1' => $user_id])->orWhere(['user_2' => $user_id]);
-            $friends = $friends->where('status', '1')->get();
+            $friendsAddedbyMe = FriendsList::where(['user_1' => $user_id]); 
+            $friendsAddedbyMe = $friendsAddedbyMe->where('status', '1')->get();
+             $acceptedfriends = FriendsList::where(['user_2' => $user_id]); 
+            $acceptedfriends = $acceptedfriends->where('status', '1')->get();
         }
         $friend_list = [];
-        foreach ($friends as $friend) {
+        foreach ($acceptedfriends as $friend) {
             if ($friend->user_1 == $user_id) {
-                $friend = User::where(['id' => $friend->user_2])->select('id', 'image', 'username', 'status')->get()->first();
+                $friend = User::where(['id' => $friend->user_2])->select('id', 'image', 'username')->get()->first();
                 array_push($friend_list, $friend);
             } else {
-                $friend = User::where(['id' => $friend->user_1])->select('id', 'image', 'username', 'status')->get()->first();
+                $friend = User::where(['id' => $friend->user_1])->select('id', 'image', 'username')->get()->first();
+                array_push($friend_list, $friend);
+            }
+        }
+        foreach ($friendsAddedbyMe as $friend) {
+            if ($friend->user_1 == $user_id) {
+                $friend = User::where(['id' => $friend->user_2])->select('id', 'image', 'username')->get()->first();
+                array_push($friend_list, $friend);
+            } else {
+                $friend = User::where(['id' => $friend->user_1])->select('id', 'image', 'username')->get()->first();
                 array_push($friend_list, $friend);
             }
         }

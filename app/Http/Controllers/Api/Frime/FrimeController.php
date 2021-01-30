@@ -46,6 +46,7 @@ class FrimeController extends Controller
                 'description' => $request['description'],
                 'start_at' => $start_at,
                 'max' => $request['max'],
+                'created_at' => $request['startDate'],
             ]);
             $start_at = explode(' ', $start_at);
             $frime = Frime::where([
@@ -187,7 +188,6 @@ class FrimeController extends Controller
                     $frime->member = $members;
                     $start_dateTime= $frime->created_at->toDateString().' '.$frime->start_at;
                     $frime->start_at = $start_dateTime;
-                 
                 }
                 $friend->frimes = $frimes;
             }
@@ -212,8 +212,8 @@ class FrimeController extends Controller
                     if($frime!=null){
                         $members = Invite::where(['frime_id' => $frime->id])->get();
                         $frime->member = $members;
-                      //   $start_dateTime= $frime->created_at->toDateString().' '.$frime->start_at;
-                       // $frime->start_at = $start_dateTime;
+                      $start_dateTime= $frime->created_at->toDateString().' '.$frime->start_at;
+                        $frime->start_at = $start_dateTime;
                         array_push($all, $frime);
                     }
                     
@@ -240,10 +240,13 @@ class FrimeController extends Controller
                     $frime = Frime::where(['id' => $invite->frime_id])->get()->first();
                     if($frime!=null){
                         $members = Invite::where(['frime_id' => $frime->id])->get();
+                        $currentFrimeowner = User::where(['id' => $frime->user_id])->get()->first();
                         $frime->member = $members;
+                         $frime->owner = $currentFrimeowner;
                         $start_dateTime= $frime->created_at->toDateString().' '.$frime->start_at;
                         $frime->start_at = $start_dateTime;
                         array_push($ownfrimes, $frime);
+                        $currentFrimeowner=null;
                     }
                 }
             }
@@ -251,7 +254,9 @@ class FrimeController extends Controller
                 foreach ($frimes as $frime) {
                     if($frime!=null){
                         $members = Invite::where(['frime_id' => $frime->id])->get();
+                        $currentFrimeowner = User::where(['id' => $frime->user_id])->get()->first();
                         $frime->member = $members;
+                         $frime->owner = $currentFrimeowner;
                         $start_dateTime= $frime->created_at->toDateString().' '.$frime->start_at;
                        $frime->start_at = $start_dateTime;
                         array_push($ownfrimes, $frime);
@@ -503,7 +508,8 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username']];
                  Notification::create([
                     'todeviceKey' =>  $to,
                     'toUserID' => $touserID,
-                    'message' => $dataString  
+                    'message' => $dataString,
+                     'type' => "Request"
                 ]);
 
             return \response()->json([
@@ -727,12 +733,23 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username']];
 //get friends list
     public function get_friends_list($user_id)
     {
-        $friends = FriendsList::where(['user_1' => $user_id])->orWhere(['user_2' => $user_id]);
-        $friends = $friends->where('status', 1)->get();
+        $friends = FriendsList::where(['user_1' => $user_id]);
+        $friends = $friends->where('status', '1')->get();
+        $friends2 =  FriendsList::where(['user_2' => $user_id]);
+        $friends2 = $friends2->where('status', '1')->get();
         $friend_list = [];
         foreach ($friends as $friend) {
             if ($friend->user_1 == $user_id) {
                 $friend = User::where(['id' => $friend->user_2])->select('id', 'image', 'username')->get()->first();
+                array_push($friend_list, $friend);
+            } else {
+                $friend = User::where(['id' => $friend->user_1])->select('id', 'image', 'username')->get()->first();
+                array_push($friend_list, $friend);
+            }
+        }
+         foreach ($friends2 as $friend) {
+            if ($friend->user_2 == $user_id) {
+                $friend = User::where(['id' => $friend->user_1])->select('id', 'image', 'username')->get()->first();
                 array_push($friend_list, $friend);
             } else {
                 $friend = User::where(['id' => $friend->user_1])->select('id', 'image', 'username')->get()->first();

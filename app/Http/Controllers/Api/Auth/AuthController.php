@@ -15,7 +15,7 @@ class AuthController extends Controller
 {
   public function __construct()
   {
-    $this->middleware('auth', ['except' => ['login', 'register', 'social_register', 'social_login']]);
+    $this->middleware('auth', ['except' => ['login', 'register', 'social_register', 'social_login' , 'refresh']]);
   }
 
 /*===============================
@@ -84,7 +84,9 @@ class AuthController extends Controller
       ]);
     } else {
       $credentials = ['username' => $request->user, 'password' => $request->password];
+  // return $token;
       if (!$token = auth()->attempt($credentials)) {
+     //ss return "nana";//$token;
         $credentials = ['email' => $request->user, 'password' => $request->password];
         if (!$token = auth()->attempt($credentials)) {
           return response()->json([
@@ -93,7 +95,12 @@ class AuthController extends Controller
           ]);
         }
       }
-      return $this->respondWithToken($token);
+     
+      $newtoken = $this->respondWithToken($token);
+     $user = Auth::user();
+       $user->CurrentToken=$token;
+    $user->save();
+    return $newtoken;
     }
   }
 
@@ -366,6 +373,8 @@ class AuthController extends Controller
   }
 
 
+
+
 /*===============================
           RESET PASSWORD
 ===============================*/
@@ -407,6 +416,57 @@ class AuthController extends Controller
 ===============================*/
   public function refresh(Request $request)
   {
-    return $this->respondWithToken(Auth::guard('api')->refresh());
-  }
+   try {
+      $token= $request->token;
+      $currentUser = User::where(['CurrentToken' => $token])->get()->first();
+      if($currentUser!=null)
+      {
+          if($currentUser->CurrentToken == $token)
+          {
+          
+           $credentials = ['username' => $currentUser->username, 'password' => $currentUser->password];
+          if (!$rtoken = auth()->attempt($credentials)) {
+            $credentials = ['email' => $currentUser->email, 'password' => $currentUser->password];
+           // if (!$rtoken = auth()->attempt($credentials)) {
+           // return $rtoken;
+             // return response()->json([
+              //  "code" => 401,
+              //  'error' => 'Unauthorized'
+              //]);
+            //}
+          }
+          $refreshToken= $this->respondWithToken(Auth::guard('api')->refresh());
+          $retrieverefreshToken = json_decode(json_encode($refreshToken),TRUE);
+          $freshTokken=$retrieverefreshToken['original'];
+          $currentUser->CurrentToken=$freshTokken['token'];
+          $currentUser->save();
+          
+          return $refreshToken;
+          }
+            return response()->json([
+                'code' => 400,
+                'error' => [
+                  'msg' => 'Old Token is incorrect'
+                ]
+              ]);
+           }
+           else {
+	return response()->json([
+                'code' => 400,
+                'error' => [
+                  'msg' => 'No User found with this token'
+                ]
+              ]);
+}
+
+    }
+ catch (QueryException $e) {
+      return response()->json([
+        'code' => 500,
+        'error' => [
+          'msg' => 'Server error.'
+        ]
+      ]);
+    }
+}
 }

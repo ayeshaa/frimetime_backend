@@ -12,7 +12,8 @@ Route::post('/logout',        'Api\Auth\AuthController@logout');
 Route::post('/verify',        'Api\Auth\VerifyController@send');
 Route::post('/forget',        'Api\Auth\VerifyController@forget_send');
 Route::post('/reset',         'Api\Auth\AuthController@reset')->middleware(  'auth:api');
-Route::post('/refresh',       'Api\Auth\AuthController@refresh')->middleware('auth:api');
+Route::post('/refresh',       'Api\Auth\AuthController@refresh');
+//Route::post('/refresh',       'Api\Auth\AuthController@refresh')->middleware('auth:api');
 
 Route::middleware(['auth:api', 'verify'])->group(function (){
 //Profile
@@ -49,7 +50,8 @@ Route::post('comment/delete', 'Api\Comment\CommentController@delete');
     Route::post('push/register','Api\Push\PushController@deviceRegister');
     Route::post('push/test','Api\Push\PushController@testPush');
     Route::post('push/notifications','Api\Push\PushController@get_notifications');
-    Route::post('push/DeleteNotifications','Api\Push\PushController@delete_notifications');
+    Route::post('push/deletenotifications','Api\Push\PushController@delete_notifications');
+    Route::post('push/deleteallnotifications','Api\Push\PushController@delete_all_notifications');
 });
 
 

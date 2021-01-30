@@ -144,6 +144,47 @@ class PushController extends Controller
             ]);
         }
     }
+      public function delete_all_notifications(Request $request)
+    {
+    $user = Auth::user();
+        $user_id = $user['id'];
+          try {
+            $notification = Notification::where(['toUserID' => $user_id])->get();
+            if (empty($notification)) {
+                return response()->json([
+                    'code' => 422,
+                    'error' => [
+                        'notification_id' => [
+                            'No notifications found or You can\'t delete this.'
+                        ]
+                    ]
+                ]);
+            }
+            $result = Notification::where(['toUserID' => $user_id])->where('type' , '=', Null)->delete();
+            if ($result >0) {
+                return \response()->json([
+                    'code' => 200,
+                    'success' => [
+                        'msg' => 'Success'
+                    ]
+                ]);
+            } else {
+                return \response()->json([
+                    'code' => 422,
+                    'error' => [
+                        'msg' => 'no notifications found.'
+                    ]
+                ]);
+            }
+        } catch (QueryException $e) {
+            return \response()->json([
+                'code' => 500,
+                'error' => [
+                    'msg' => 'Server error.'
+                ]
+            ]);
+        }
+    }
     public function testPush(Request $request)
     {
        $response = $this->send_push(
