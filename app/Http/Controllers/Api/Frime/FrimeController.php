@@ -488,7 +488,7 @@ class FrimeController extends Controller
             Invite::create([
                 'guest_id' => $user_id,
                 'frime_id' => $frime_id,
-                'status' => '1'
+               // 'status' => '1'
             ]);
 
             $invite = Invite::where(['guest_id' => $user_id, 'frime_id' => $frime_id])->get()->first();

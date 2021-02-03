@@ -5,12 +5,12 @@
     "\\app\\Http",
     "\\app\\Http\\Controllers",
     "\\app\\Http\\Controllers\\Api",
-    "\\app\\Http\\Controllers\\Api\\Frime",
+    "\\app\\Http\\Controllers\\Api\\Comment",
+    "\\app\\Http\\Controllers\\Api\\Friend",
+    "\\app\\Http\\Controllers\\Api\\Push",
     "\\app\\Http\\Controllers\\Auth",
-    "\\public",
-    "\\resources",
-    "\\tests"
+    "\\routes"
   ],
-  "SelectedNode": "\\app\\Http\\Controllers\\Api\\Auth\\AuthController.php",
+  "SelectedNode": "\\app\\Http\\Controllers\\Api\\Push\\PushController.php",
   "PreviewInSolutionExplorer": false
 }
