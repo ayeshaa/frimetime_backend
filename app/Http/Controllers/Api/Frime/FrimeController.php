@@ -550,53 +550,51 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username']];
         try {
             if ($agree == 'yes') {
                 $guest->status = 1;
-            } elseif ($agree == 'no') {
-                $guest->status = 2;
-            }
-            $guest->save();
+                 $guest->save();
 
+                 
             $to = User::where(['id' => $guest->guest_id])->get()->first()->deviceKey;
             $frime = Frime::where(['id'=>$guest->frime_id])->get()->first();
-            
-            //var_dump($guest);
-            //string test = $guest->status + "2" +$frime['title'] + "3" $user['image'];
-            //return $frime;
             if( $guest != null)
             {
 
-            $bodyData=['result' => $guest->status, 'from' => $user['username'], 'frime_title'  => $frime['title']];
-            $data = [
-                'title' => "accepted_join_request",
-                'body' => $bodyData, //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
-                'icon' => asset($user['image'])
-            ];
-            //return $data;
-            $this->send_push($to, $data);
-            $touserID =  User::where(['id' => $guest->guest_id])->get()->first()->id;
-            $dataString = json_encode($data);
-                 Notification::create([
-                    'todeviceKey' =>  $to,
-                    'toUserID' => $touserID,
-                    'message' => $dataString  
-                ]);
-        
-            $invites = Invite::where(['guest_id' => $frime->id])->get();
-            foreach ($invites as $invite){
-                $to = User::where(['id' => $invite->guest_id])->get()->first()->deviceKey;
-                $bodyData=['new_user_id' => $user['id'], 'new_user' => $user['username'], 'from' => $frime->title ];
+                $bodyData=['result' => $guest->status, 'from' => $user['username'], 'frime_title'  => $frime['title']];
                 $data = [
-                    'title' => "new_guest",
-                    'body' => $bodyData, // "{'new_user_id':'".$user['id']."','new_user':'".$user['username']."','from':'".$frime->title."'}",
+                    'title' => "accepted_join_request",
+                    'body' => $bodyData, //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
                     'icon' => asset($user['image'])
                 ];
+                //return $data;
                 $this->send_push($to, $data);
-                $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
-            $dataString = json_encode($data);
-                 Notification::create([
-                    'todeviceKey' =>  $to,
-                    'toUserID' => $touserID,
-                    'message' => $dataString  
-                ]);
+                $touserID =  User::where(['id' => $guest->guest_id])->get()->first()->id;
+                $dataString = json_encode($data);
+                     Notification::create([
+                        'todeviceKey' =>  $to,
+                        'toUserID' => $touserID,
+                        'message' => $dataString  
+                    ]);
+        
+                $invites = Invite::where(['guest_id' => $frime->id])->get();
+                foreach ($invites as $invite){
+                    $to = User::where(['id' => $invite->guest_id])->get()->first()->deviceKey;
+                    $bodyData=['new_user_id' => $user['id'], 'new_user' => $user['username'], 'from' => $frime->title ];
+                    $data = [
+                        'title' => "new_guest",
+                        'body' => $bodyData, // "{'new_user_id':'".$user['id']."','new_user':'".$user['username']."','from':'".$frime->title."'}",
+                        'icon' => asset($user['image'])
+                    ];
+                    $this->send_push($to, $data);
+                    $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
+                $dataString = json_encode($data);
+                     Notification::create([
+                        'todeviceKey' =>  $to,
+                        'toUserID' => $touserID,
+                        'message' => $dataString  
+                    ]);
+                }
+                } elseif ($agree == 'no') {
+                    $guest->status = 2;
+                     $guest->save();
             }
         }
             return \response()->json([

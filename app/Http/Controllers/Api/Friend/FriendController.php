@@ -172,21 +172,24 @@ class FriendController extends Controller
         }
         try {
             $invite->save();
-            $to = User::where(['id' => $invite->user_1])->get()->first()->deviceKey;
-            $bodyData=['result' => $invite->status, 'from' => $user['username'] ];
-            $data = [
-                'title' => "accepted_friend_request",
-                'body' => $bodyData, // "{'result':'" . $invite->status . "', 'from':'".$user['username']."'}",
-                'icon' => asset($user['image'])
-            ];
-            $response = $this->send_push($to, $data);
-            $touserID =  User::where(['id' => $invite->user_1])->get()->first()->id;
-            $dataString = json_encode($data);
-                 Notification::create([
-                    'todeviceKey' =>  $to,
-                    'toUserID' => $touserID,
-                    'message' => $dataString,
-                ]);
+            if($invite->status = "1")
+            {
+                $to = User::where(['id' => $invite->user_1])->get()->first()->deviceKey;
+                $bodyData=['result' => $invite->status, 'from' => $user['username'] ];
+                $data = [
+                    'title' => "accepted_friend_request",
+                    'body' => $bodyData, // "{'result':'" . $invite->status . "', 'from':'".$user['username']."'}",
+                    'icon' => asset($user['image'])
+                ];
+                $response = $this->send_push($to, $data);
+                $touserID =  User::where(['id' => $invite->user_1])->get()->first()->id;
+                $dataString = json_encode($data);
+                     Notification::create([
+                        'todeviceKey' =>  $to,
+                        'toUserID' => $touserID,
+                        'message' => $dataString,
+                    ]);
+            }
             return \response()->json([
                 'code' => 200,
                 'success' => [
