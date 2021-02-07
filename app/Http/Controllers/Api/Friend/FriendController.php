@@ -172,7 +172,7 @@ class FriendController extends Controller
         }
         try {
             $invite->save();
-            if($invite->status = "1")
+            if($invite->status == "1")
             {
                 $to = User::where(['id' => $invite->user_1])->get()->first()->deviceKey;
                 $bodyData=['result' => $invite->status, 'from' => $user['username'] ];
@@ -189,6 +189,10 @@ class FriendController extends Controller
                         'toUserID' => $touserID,
                         'message' => $dataString,
                     ]);
+            }
+            else
+            {
+                 $invite->delete();
             }
             return \response()->json([
                 'code' => 200,
