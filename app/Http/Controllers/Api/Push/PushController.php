@@ -187,6 +187,7 @@ class PushController extends Controller
     }
     public function testPush(Request $request)
     {
+    return "hah";
        $response = $this->send_push(
            [
                'title'=>$request->title,

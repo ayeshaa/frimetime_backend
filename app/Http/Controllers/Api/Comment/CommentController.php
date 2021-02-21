@@ -34,7 +34,7 @@ class CommentController extends Controller
 //guest frime check
         $frime = Frime::where(['id' => $request['frime_id']])->get()->first();
         if ($frime['user_id'] !== $user_id) {
-            $guest = Invite::where(['guest_id' => $user_id, 'frime_id' => $request->frime_id, 'status' => '1'])->get()->first();
+            $guest = Invite::where(['guest_id' => $user_id, 'frime_id' => $request->frime_id])->get()->first();
             if (empty($guest)) {
                 return response()->json([
                     'code' => 422,

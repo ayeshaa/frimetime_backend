@@ -6,6 +6,7 @@ use App\FriendsList;
 use App\Frime;
 use App\Http\Controllers\Controller;
 use App\Invite;
+use App\Comment;
 use App\User;
 use App\Notification;
 use Illuminate\Database\QueryException;
@@ -678,6 +679,80 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username']];
             }
         }
     }
+
+    //leave Friends Frime
+    public function leave(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'frime_id' => 'required',
+        ]);
+        if ($validator->fails()) {
+            return response()->json([
+                'code' => 400,
+                'error' => $validator->errors()
+            ]);
+        }
+        $user = Auth::user();
+        $user_id = $user['id'];
+        $frime = Frime::where(['id' => $request['frime_id']])->get()->first();
+        if (empty($frime)) {
+            return \response()->json([
+                'code' => 422,
+                'error' => 'This frime_id is not correct.'
+            ]);
+        }
+        else {
+                try {
+                     $invites = Invite::where(['frime_id' => $frime->id, 'guest_id' => $user_id])->get()->first();
+                     //return $invites;
+                     $invites->delete();
+                     $content = $user["username"].' has left the FRIME';
+                     Comment::create([
+                        'frime_id' => $request['frime_id'],
+                        'guest_id' => $user_id,
+                        'parent_id' => 0,
+                        'content' => $content,
+                         'likes' => 0,
+                         'status'=>0,
+                         'isleft' => 1,
+                        ]);
+
+                   // foreach ($invites as $invite){
+                        //$to = User::where(['id' => $frime->user_id])->get()->first()->deviceKey;
+                        //$bodyData =['title' => $frime->title, 'from' => $user['username'],];
+                        //$data = [
+                         //   'title' => "leave_frime",
+                          //  'body' => $bodyData, // "{'from':'".$frime->title."'}",
+                           // 'icon' => asset($user['image'])
+                        //];
+                        //$this->send_push($to, $data);
+                        //$touserID =  User::where(['id' =>  $frime->user_id])->get()->first()->id;
+                        //$dataString = json_encode($data);
+                           //  Notification::create([
+                             //   'todeviceKey' =>  $to,
+                             //   'toUserID' => $touserID,
+                               // 'message' => $dataString  
+                           // ]);
+                   // }
+
+                    return \response()->json([
+                        'code' => 200,
+                        'success' => [
+                            'msg' => 'Successfully deleted.'
+                        ]
+                    ]);
+                }
+                catch (QueryException $e) {
+                    return \response()->json([
+                        'code' => 500,
+                        'error' => 'Server error.'.$e
+                    ]);
+                }
+
+            }
+ 
+    }
+
 
 //get Invite list
     public function get_invites(Request $request)

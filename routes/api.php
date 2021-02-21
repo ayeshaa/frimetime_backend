@@ -39,6 +39,8 @@ Route::post('frime/block',    'Api\Frime\FrimeController@block');
 Route::post('frime/enter',    'Api\Frime\FrimeController@enter');
 Route::post('frime/accept',    'Api\Frime\FrimeController@accept');
 Route::post('frime/cancel',    'Api\Frime\FrimeController@cancel');
+Route::post('frime/leave',    'Api\Frime\FrimeController@leave');
+
 //comment
 Route::post('comment/create', 'Api\Comment\CommentController@create');
 Route::post('comments',       'Api\Comment\CommentController@comments');

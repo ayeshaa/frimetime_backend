@@ -11,6 +11,6 @@
     "\\app\\Http\\Controllers\\Auth",
     "\\routes"
   ],
-  "SelectedNode": "\\app\\Http\\Controllers\\Api\\Friend\\FriendController.php",
+  "SelectedNode": "\\routes\\api.php",
   "PreviewInSolutionExplorer": false
 }
