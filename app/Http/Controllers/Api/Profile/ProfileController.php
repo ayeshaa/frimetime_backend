@@ -53,7 +53,8 @@ class ProfileController extends Controller
         $request->image->move(public_path($filePath), $fileName);
         $file = 'uploads/profile/'. $fileName;
         $user->image = $file;
-      }catch (Exception $e){
+      }
+      catch (Exception $e){
         return response()->json([
           'code' => 500,
           'error'=>[

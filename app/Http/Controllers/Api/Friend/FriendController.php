@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Friend;
 
 use App\FriendsList;
+use App\Frime;
+use App\Invite;
 use App\Http\Controllers\Controller;
 use App\User;
 use App\Notification;
@@ -274,13 +276,20 @@ class FriendController extends Controller
             ]);
         }
         $friend = User::where(['id' => $friend_id])->get()->first();
-       
+        $frimes = Frime::where(['user_id' => $friend_id])->orderBy('updated_at', 'desc')->get();
+            foreach ($frimes as $frime){
+                $members = Invite::where(['frime_id'=>$frime->id])->get();
+                $frime->member = $members;
+                 $start_dateTime= $frime->created_at->toDateString().' '.$frime->start_at;
+                $frime->start_at = $start_dateTime;
+            }
         return response()->json([
             'code' => 200,
             'success' => [
                 'msg' => 'Success'
             ],
-            'data' => $friend
+            'data' => $friend,
+            'frimes' => $frimes
         ]);
     }
 

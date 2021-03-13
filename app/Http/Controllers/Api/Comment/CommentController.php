@@ -74,7 +74,7 @@ class CommentController extends Controller
 
             $frime = Frime::where(['id' => $request['frime_id']])->get()->first();
              $to = User::where(['id' => $frime->user_id])->get()->first()->deviceKey;
-                $bodyData=['content' => $request['content'], 'from' => $user['username'] ];
+                $bodyData=['content' => $request['content'], 'from' => $user['username'], 'frime'=>$frime->title ];
                 $data = [
                     'title' => "new_message",
                     'body' => $bodyData, 
