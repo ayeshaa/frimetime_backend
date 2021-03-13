@@ -19,7 +19,7 @@ Route::middleware(['auth:api', 'verify'])->group(function (){
 //Profile
 Route::post('profile',        'Api\Profile\ProfileController@get_profile');
 Route::post('update_profile', 'Api\Profile\ProfileController@update');
-Route::post('delete_account', 'Api\Profile\ProfileController@delete');
+Route::post('delete_profile', 'Api\Profile\ProfileController@delete');
 //Friend
 Route::post('users',          'Api\Friend\FriendController@all_users');
 Route::post('friend/invite',  'Api\Friend\FriendController@invite');
@@ -28,6 +28,7 @@ Route::post('friends',        'Api\Friend\FriendController@get_friends');
 Route::post('friend/block',   'Api\Friend\FriendController@block');
 Route::post('friend/unblock', 'Api\Friend\FriendController@unblock');
 Route::post('friend/delete', 'Api\Friend\FriendController@delete');
+Route::post('friend/profile', 'Api\Friend\FriendController@get_friend_profile');
 //Frime
 Route::post('frime/create',   'Api\Frime\FrimeController@create');
 Route::post('frime/update',   'Api\Frime\FrimeController@update');
@@ -52,6 +53,7 @@ Route::post('comment/delete', 'Api\Comment\CommentController@delete');
     Route::post('push/register','Api\Push\PushController@deviceRegister');
     Route::post('push/test','Api\Push\PushController@testPush');
     Route::post('push/notifications','Api\Push\PushController@get_notifications');
+      Route::post('push/unreadnotifications','Api\Push\PushController@get_unread_notifications');
     Route::post('push/deletenotifications','Api\Push\PushController@delete_notifications');
     Route::post('push/deleteallnotifications','Api\Push\PushController@delete_all_notifications');
 });

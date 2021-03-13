@@ -77,10 +77,16 @@ class PushController extends Controller
 //get notification list
     public function get_notifications(Request $request)
     {
+    try
+    {
         $user = Auth::user();
         $user_id = $user['id'];
         
          $notifications = Notification::where(['toUserID' => $user_id])->orderBy('updated_at', 'desc')->get();
+         foreach ($notifications as $notif) {
+         $notif->IsUnread=0;
+         $notif->save();
+         }
                 return response()->json([
                     'code' => 200,
                     'success' => [
@@ -90,8 +96,41 @@ class PushController extends Controller
                         'notifications' => $notifications,
                     ]
                 ]);
+    }
+    catch (QueryException $e){
+            return response()->json([
+                'code' => 500,
+                'error' => [
+                    'msg' => 'Server error.'
+                ]
+            ]);
+        }   
+    }
+      public function get_unread_notifications(Request $request)
+    {
+        $user = Auth::user();
+        $user_id = $user['id'];
+        $isunread=false;
+        
+         $notifications = Notification::where(['toUserID' => $user_id, 'IsUnread' => 1])->orderBy('updated_at', 'desc')->get();
+         $count = $notifications->count();
+         if($count>0)
+         $isunread=true;
+                return response()->json([
+                    'code' => 200,
+                    'success' => [
+                        'msg' => "Success"
+                    ],
+                    'data' => [
+                     'unread' => $isunread,
+                        'count' => $count,
+                        'notifications' => $notifications,
+                        
+                    ]
+                ]);
             
     }
+
     public function delete_notifications(Request $request)
     {
     $user = Auth::user();

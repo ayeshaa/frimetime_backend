@@ -6,7 +6,7 @@
     "\\app\\Http\\Controllers",
     "\\app\\Http\\Controllers\\Api",
     "\\app\\Http\\Controllers\\Api\\Friend",
-    "\\app\\Http\\Controllers\\Api\\Frime",
+    "\\app\\Http\\Controllers\\Api\\Profile",
     "\\app\\Http\\Controllers\\Api\\Push",
     "\\app\\Http\\Controllers\\Auth",
     "\\routes"

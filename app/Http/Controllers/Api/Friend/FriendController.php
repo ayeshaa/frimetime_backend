@@ -259,6 +259,30 @@ class FriendController extends Controller
             'data' => $friend_list
         ]);
     }
+    //get friends profile
+    public function get_friend_profile(Request $request)
+    {
+        $user = Auth::user();
+        $user_id = (int)$user['id'];
+           $friend_id = (int)$request['friend_id'];
+        if (empty($friend_id)) {
+            return response()->json([
+                'code' => 400,
+                'error' => [
+                    'friend_id' => ['friend_id is required field.']
+                ]
+            ]);
+        }
+        $friend = User::where(['id' => $friend_id])->get()->first();
+       
+        return response()->json([
+            'code' => 200,
+            'success' => [
+                'msg' => 'Success'
+            ],
+            'data' => $friend
+        ]);
+    }
 
 //block friend
     public function block(Request $request)

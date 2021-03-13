@@ -717,28 +717,10 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username']];
                          'isleft' => 1,
                         ]);
 
-                   // foreach ($invites as $invite){
-                        //$to = User::where(['id' => $frime->user_id])->get()->first()->deviceKey;
-                        //$bodyData =['title' => $frime->title, 'from' => $user['username'],];
-                        //$data = [
-                         //   'title' => "leave_frime",
-                          //  'body' => $bodyData, // "{'from':'".$frime->title."'}",
-                           // 'icon' => asset($user['image'])
-                        //];
-                        //$this->send_push($to, $data);
-                        //$touserID =  User::where(['id' =>  $frime->user_id])->get()->first()->id;
-                        //$dataString = json_encode($data);
-                           //  Notification::create([
-                             //   'todeviceKey' =>  $to,
-                             //   'toUserID' => $touserID,
-                               // 'message' => $dataString  
-                           // ]);
-                   // }
-
                     return \response()->json([
                         'code' => 200,
                         'success' => [
-                            'msg' => 'Successfully deleted.'
+                            'msg' => 'Successfully left.'
                         ]
                     ]);
                 }

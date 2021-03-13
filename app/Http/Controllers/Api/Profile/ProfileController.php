@@ -81,7 +81,7 @@ class ProfileController extends Controller
     }
   }
 
-  public function delete()
+  public function delete(Request $request)
   {
     $user = Auth::user();
     $user->status = '4';
