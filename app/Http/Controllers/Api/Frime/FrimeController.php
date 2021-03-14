@@ -497,7 +497,7 @@ class FrimeController extends Controller
             $to = User::where(['id' => $frime->user_id])->get()->first()->deviceKey;
             $touserID =  User::where(['id' => $frime->user_id])->get()->first()->id;
 
-$bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'], "frime_title" => $frime->title];
+$bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime_title" => $frime->title];
             $data = [
                 "title" => "join_request",
                 "body" => $bodyData,
