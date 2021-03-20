@@ -74,7 +74,13 @@ class FrimeController extends Controller
                     'body' =>  $NewFrimebodyData, 
                     'icon' => asset($user['image'])
                 ];
-                $this->send_push($to, $data);
+                $pushdata = [
+                    'title' => "New frime is posted by<b>" . $user['username']. "</b>",
+                    'body' =>  $frime->title, 
+                    'icon' => asset($user['image'])
+                ];
+                $pdata =  json_encode($pushdata);
+                $this->send_push($to, $pdata);
                 $dataString = json_encode($data);
                  Notification::create([
                     'todeviceKey' =>  $to,
@@ -503,7 +509,8 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
                 "body" => $bodyData,
                 "icon" => asset($user['image'])
             ];
-            $response = $this->send_push($to, $data);
+            $pdata = json_encode($data);
+            $response = $this->send_push($to, $pdata);
 
             $dataString = json_encode($data);
                  Notification::create([
@@ -536,6 +543,7 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
         $user_id = $user['id'];
         $frime_id = $request['frime_id'];
         $agree = $request['agree'];
+         $request_id = $request['request_id'];
         //return $request;
         $validator = Validator::make($request->all(), [
             'request_id' => 'required',
@@ -550,9 +558,9 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
         $guest = Invite::where(['id' => $request->request_id])->get()->first();
         try {
             if ($agree == 'yes') {
-                $guest->status = 1;
-                 $guest->save();
-
+             $guest->status ="1";
+             $guest->isaccepted = true;
+             $guest->save();
                  
             $to = User::where(['id' => $guest->guest_id])->get()->first()->deviceKey;
             $frime = Frime::where(['id'=>$guest->frime_id])->get()->first();
@@ -584,7 +592,8 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
                         'body' => $bodyData, // "{'new_user_id':'".$user['id']."','new_user':'".$user['username']."','from':'".$frime->title."'}",
                         'icon' => asset($user['image'])
                     ];
-                    $this->send_push($to, $data);
+                    $pdata = json_encode($data);
+                    $this->send_push($to, $pdata);
                     $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
                 $dataString = json_encode($data);
                      Notification::create([
@@ -653,7 +662,8 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
                             'body' => $bodyData, // "{'from':'".$frime->title."'}",
                             'icon' => asset($user['image'])
                         ];
-                        $this->send_push($to, $data);
+                        $pdata = json_encode($data);
+                        $this->send_push($to, $pdata);
                         $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
                         $dataString = json_encode($data);
                              Notification::create([

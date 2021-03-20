@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Invite;
+use App\Comment;
 
 class ProfileController extends Controller
 {
@@ -85,9 +87,21 @@ class ProfileController extends Controller
   public function delete(Request $request)
   {
     $user = Auth::user();
-    $user->status = '4';
+    //$user->status = '4';
+    //$user->remove();
     try{
-      $user->save();
+    $invites =  Invite::where([
+            'guest_id' => $user->id,
+        ])->get();
+
+        foreach ($invites as $invite) {
+        $invite->delete();
+        }
+       $comments =   Comment::where(['guest_id' => $user->id])->get();
+       foreach ($comments as $comment) {
+        $comment->delete();
+        }
+     $user->delete();
       return response()->json([
         'code' => 200,
         'success'=>[

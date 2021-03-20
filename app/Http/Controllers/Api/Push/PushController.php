@@ -106,6 +106,7 @@ class PushController extends Controller
             ]);
         }   
     }
+    //get unread notifications
       public function get_unread_notifications(Request $request)
     {
         $user = Auth::user();
