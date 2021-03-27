@@ -58,9 +58,7 @@ class FrimeController extends Controller
                 'max' => $request['max'],
             ])->get()->first();
             $friends = $this->get_friends_list($user['id']);
-             
             foreach ($friends as $friend){
-           
                 $to = User::where(['id' => $friend['id']])->get()->first()->deviceKey;
                 
                 $touserID =  User::where(['id' => $friend['id']])->get()->first()->id;
@@ -74,13 +72,15 @@ class FrimeController extends Controller
                     'body' =>  $NewFrimebodyData, 
                     'icon' => asset($user['image'])
                 ];
+                
                 $pushdata = [
-                    'title' => "New frime is posted by<b>" . $user['username']. "</b>",
+                    'title' => "New frime is posted by " . $user['username'],
                     'body' =>  $frime->title, 
                     'icon' => asset($user['image'])
                 ];
-                $pdata =  json_encode($pushdata);
-                $this->send_push($to, $pdata);
+                
+                //$pdata =  json_encode($pushdata);
+                $this->send_push($to, $pushdata);
                 $dataString = json_encode($data);
                  Notification::create([
                     'todeviceKey' =>  $to,
@@ -509,8 +509,14 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
                 "body" => $bodyData,
                 "icon" => asset($user['image'])
             ];
+            $pushDataBody= $user['username']." wants to join to your frime ".$frime->title;
+             $pushdata = [
+                "title" => "Join Request",
+                "body" => $pushDataBody,
+                "icon" => asset($user['image'])
+            ];
             $pdata = json_encode($data);
-            $response = $this->send_push($to, $pdata);
+            $response = $this->send_push($to, $pushdata);
 
             $dataString = json_encode($data);
                  Notification::create([
@@ -573,8 +579,13 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
                     'body' => $bodyData, //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
                     'icon' => asset($user['image'])
                 ];
+                $pushdata = [
+                    'title' => "Request accepted",
+                    'body' => $user['username']."accepted your friend request", //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
+                    'icon' => asset($user['image'])
+                ];
                 //return $data;
-                $this->send_push($to, $data);
+                $this->send_push($to, $pushdata);
                 $touserID =  User::where(['id' => $guest->guest_id])->get()->first()->id;
                 $dataString = json_encode($data);
                      Notification::create([
@@ -592,8 +603,13 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
                         'body' => $bodyData, // "{'new_user_id':'".$user['id']."','new_user':'".$user['username']."','from':'".$frime->title."'}",
                         'icon' => asset($user['image'])
                     ];
+                    $pushdata = [
+                        'title' => "New guest",
+                        'body' => $bodyData, // "{'new_user_id':'".$user['id']."','new_user':'".$user['username']."','from':'".$frime->title."'}",
+                        'icon' => asset($user['image'])
+                    ];
                     $pdata = json_encode($data);
-                    $this->send_push($to, $pdata);
+                    $this->send_push($to, $pushdata);
                     $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
                 $dataString = json_encode($data);
                      Notification::create([
@@ -662,8 +678,13 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
                             'body' => $bodyData, // "{'from':'".$frime->title."'}",
                             'icon' => asset($user['image'])
                         ];
+                        $pushdata = [
+                            'title' => "Frime Cancelled",
+                            'body' => $bodyData, // "{'from':'".$frime->title."'}",
+                            'icon' => asset($user['image'])
+                        ];
                         $pdata = json_encode($data);
-                        $this->send_push($to, $pdata);
+                        $this->send_push($to, $pushdata);
                         $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
                         $dataString = json_encode($data);
                              Notification::create([
@@ -830,7 +851,7 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
         $user = auth()->user();
         $data = [
             "to" => $to,
-             "data" => [
+             "data" =>  [
             "notification" => $notification
         ]
         ];

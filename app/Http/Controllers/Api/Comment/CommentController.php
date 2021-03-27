@@ -80,7 +80,12 @@ class CommentController extends Controller
                     'body' => $bodyData, 
                     'icon' => asset($user['image'])
                 ];
-                $this->send_push($to, $data);
+                 $pushdata = [
+                    'title' => "You have received a new message from ".$user['username']." on your frime ".$frime->title,
+                    'body' =>  $request['content'], 
+                    'icon' => asset($user['image'])
+                ];
+                $this->send_push($to, $pushdata);
                 $touserID =  User::where(['id' => $frime->user_id])->get()->first()->id;
             $dataString = json_encode($data);
                  Notification::create([
@@ -99,7 +104,12 @@ class CommentController extends Controller
                     'body' => $bodyData, 
                     'icon' => asset($user['image'])
                 ];
-                $this->send_push($to, $data);
+                 $pushdata = [
+                    'title' => "You have received a new message from ".$user['username'],
+                    'body' =>  $request['content'], 
+                    'icon' => asset($user['image'])
+                ];
+                $this->send_push($to, $pushdata);
                 $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
             $dataString = json_encode($data);
                  Notification::create([
