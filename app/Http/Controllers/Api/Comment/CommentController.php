@@ -354,9 +354,10 @@ class CommentController extends Controller
         $user = auth()->user();
         $data = [
             "to" => $to,
-            "data" => [
+             "data" =>  [
             "notification" => $notification
-        ]
+        ],
+        "notification" => $notification,
         ];
         $dataString = json_encode($data);
 

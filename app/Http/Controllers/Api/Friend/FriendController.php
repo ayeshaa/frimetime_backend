@@ -89,7 +89,12 @@ class FriendController extends Controller
                     'body' => $BodyData, //"{'request_id': '" . $friend_list->id . "', 'from':'" . $user['username'] . "'}",
                     'icon' => asset($user['image'])
                 ];
-                $response = $this->send_push($friend['deviceKey'], $data);
+                  $pushdata = [
+                    'title' => "Friend Request",
+                    'body' => $user['username']."wants to be your Friend!", //"{'request_id': '" . $friend_list->id . "', 'from':'" . $user['username'] . "'}",
+                    'icon' => asset($user['image'])
+                ];
+                $response = $this->send_push($friend['deviceKey'], $pushdata);
                 $touserID =  User::where(['id' => $friend_id])->get()->first()->id;
             $dataString = json_encode($data);
                  Notification::create([
@@ -183,7 +188,12 @@ class FriendController extends Controller
                     'body' => $bodyData, // "{'result':'" . $invite->status . "', 'from':'".$user['username']."'}",
                     'icon' => asset($user['image'])
                 ];
-                $response = $this->send_push($to, $data);
+                 $pushdata = [
+                    'title' => "Request accepted",
+                    'body' => $user['username']."accepted your friend request!", 
+                    'icon' => asset($user['image'])
+                ];
+                $response = $this->send_push($to, $pushdata);
                 $touserID =  User::where(['id' => $invite->user_1])->get()->first()->id;
                 $dataString = json_encode($data);
                      Notification::create([
@@ -443,9 +453,10 @@ class FriendController extends Controller
         $user = auth()->user();
         $data = [
             "to" => $to,
-             "data" => [
+             "data" =>  [
             "notification" => $notification
-        ]
+        ],
+        "notification" => $notification,
         ];
         $dataString = json_encode($data);
 

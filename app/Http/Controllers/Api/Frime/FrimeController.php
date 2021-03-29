@@ -853,7 +853,8 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
             "to" => $to,
              "data" =>  [
             "notification" => $notification
-        ]
+        ],
+        "notification" => $notification,
         ];
         $dataString = json_encode($data);
 
