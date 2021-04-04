@@ -81,11 +81,13 @@ class PushController extends Controller
     {
         $user = Auth::user();
         $user_id = $user['id'];
+
         
          $notifications = Notification::where(['toUserID' => $user_id])->orderBy('updated_at', 'desc')->get();
          foreach ($notifications as $notif) {
          $notif->IsUnread=0;
          $notif->save();
+       
          }
                 return response()->json([
                     'code' => 200,
