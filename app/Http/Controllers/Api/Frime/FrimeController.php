@@ -240,7 +240,7 @@ class FrimeController extends Controller
            if (!empty($request['ownfrimes'])) {
             $user = Auth::user();
             $ownfrimes = [];
-            $invites = Invite::where(['guest_id' => $user['id']])->get();
+            $invites = Invite::where(['guest_id' => $user['id'], 'status'=> 1, 'isaccepted' => true])->get();
             $frimes = Frime::where(['user_id' => $user['id']])->get();
             if (count($invites) > 0) {
                 foreach ($invites as $invite) {
@@ -575,13 +575,14 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
 
                 $bodyData=['result' => $guest->status, 'from' => $user['username'], 'frime_title'  => $frime['title']];
                 $data = [
+                   
                     'title' => "accepted_join_request",
                     'body' => $bodyData, //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
                     'icon' => asset($user['image'])
                 ];
                 $pushdata = [
                     'title' => "Request accepted",
-                    'body' => $user['username']."accepted your friend request", //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
+                    'body' => $user['username']." accepted your friend request", //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
                     'icon' => asset($user['image'])
                 ];
                 //return $data;
@@ -852,9 +853,11 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
         $data = [
             "to" => $to,
              "data" =>  [
-            "notification" => $notification
+              "notification" => $notification,
+             "click_action" => 'https://app.frimetime.com/app/groups',
         ],
         "notification" => $notification,
+        "click_action" => 'https://app.frimetime.com/app/groups',
         ];
         $dataString = json_encode($data);
 
