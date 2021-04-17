@@ -92,7 +92,8 @@ class FriendController extends Controller
                   $pushdata = [
                     'title' => "Friend Request",
                     'body' => $user['username']."wants to be your Friend!", //"{'request_id': '" . $friend_list->id . "', 'from':'" . $user['username'] . "'}",
-                    'icon' => asset($user['image'])
+                    'icon' => asset($user['image']),
+                     "click_action" => 'https://app.frimetime.com/app/groups',
                 ];
                 $response = $this->send_push($friend['deviceKey'], $pushdata);
                 $touserID =  User::where(['id' => $friend_id])->get()->first()->id;
@@ -191,7 +192,8 @@ class FriendController extends Controller
                  $pushdata = [
                     'title' => "Request accepted",
                     'body' => $user['username']."accepted your friend request!", 
-                    'icon' => asset($user['image'])
+                    'icon' => asset($user['image']),
+                     "click_action" => 'https://app.frimetime.com/app/groups',
                 ];
                 $response = $this->send_push($to, $pushdata);
                 $touserID =  User::where(['id' => $invite->user_1])->get()->first()->id;

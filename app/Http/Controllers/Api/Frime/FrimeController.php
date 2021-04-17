@@ -76,11 +76,12 @@ class FrimeController extends Controller
                 $pushdata = [
                     'title' => "New frime is posted by " . $user['username'],
                     'body' =>  $frime->title, 
-                    'icon' => asset($user['image'])
+                    'icon' => asset($user['image']),
+                    "click_action" => 'https://app.frimetime.com/app/groups',
                 ];
                 
                 //$pdata =  json_encode($pushdata);
-                $this->send_push($to, $pushdata);
+                $this->send_push($to, $pushdata, $frime->title);
                 $dataString = json_encode($data);
                  Notification::create([
                     'todeviceKey' =>  $to,
@@ -513,10 +514,11 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
              $pushdata = [
                 "title" => "Join Request",
                 "body" => $pushDataBody,
-                "icon" => asset($user['image'])
+                "icon" => asset($user['image']),
+                 "click_action" => 'https://app.frimetime.com/app/groups',
             ];
             $pdata = json_encode($data);
-            $response = $this->send_push($to, $pushdata);
+            $response = $this->send_push($to, $pushdata, "Join Request");
 
             $dataString = json_encode($data);
                  Notification::create([
@@ -583,10 +585,11 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
                 $pushdata = [
                     'title' => "Request accepted",
                     'body' => $user['username']." accepted your friend request", //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
-                    'icon' => asset($user['image'])
+                    'icon' => asset($user['image']),
+                     "click_action" => 'https://app.frimetime.com/app/groups',
                 ];
                 //return $data;
-                $this->send_push($to, $pushdata);
+                $this->send_push($to, $pushdata, "Request accepted");
                 $touserID =  User::where(['id' => $guest->guest_id])->get()->first()->id;
                 $dataString = json_encode($data);
                      Notification::create([
@@ -607,10 +610,11 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
                     $pushdata = [
                         'title' => "New guest",
                         'body' => $bodyData, // "{'new_user_id':'".$user['id']."','new_user':'".$user['username']."','from':'".$frime->title."'}",
-                        'icon' => asset($user['image'])
+                        'icon' => asset($user['image']),
+                         "click_action" => 'https://app.frimetime.com/app/groups',
                     ];
                     $pdata = json_encode($data);
-                    $this->send_push($to, $pushdata);
+                    $this->send_push($to, $pushdata, "New guest");
                     $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
                 $dataString = json_encode($data);
                      Notification::create([
@@ -682,10 +686,11 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
                         $pushdata = [
                             'title' => "Frime Cancelled",
                             'body' => $bodyData, // "{'from':'".$frime->title."'}",
-                            'icon' => asset($user['image'])
+                            'icon' => asset($user['image']),
+                             "click_action" => 'https://app.frimetime.com/app/groups',
                         ];
                         $pdata = json_encode($data);
-                        $this->send_push($to, $pushdata);
+                        $this->send_push($to, $pushdata, "Frime Cancelled");
                         $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
                         $dataString = json_encode($data);
                              Notification::create([
@@ -847,17 +852,21 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
     }
 
 //send push notification
-    public function send_push($to, $notification)
+    public function send_push($to, $notification, $title)
     {
         $user = auth()->user();
         $data = [
             "to" => $to,
              "data" =>  [
-              "notification" => $notification,
              "click_action" => 'https://app.frimetime.com/app/groups',
-        ],
+            
+                ],
         "notification" => $notification,
-        "click_action" => 'https://app.frimetime.com/app/groups',
+         "webpush"=> [
+              "fcm_options" => [
+                "link" =>"https://app.frimetime.com/app/groups"
+              ],
+        ],
         ];
         $dataString = json_encode($data);
 

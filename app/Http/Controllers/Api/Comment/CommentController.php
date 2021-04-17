@@ -83,7 +83,8 @@ class CommentController extends Controller
                  $pushdata = [
                     'title' => "You have received a new message from ".$user['username']." on your frime ".$frime->title,
                     'body' =>  $request['content'], 
-                    'icon' => asset($user['image'])
+                    'icon' => asset($user['image']),
+                     "click_action" => 'https://app.frimetime.com/app/groups',
                 ];
                 $this->send_push($to, $pushdata);
                 $touserID =  User::where(['id' => $frime->user_id])->get()->first()->id;
@@ -102,12 +103,14 @@ class CommentController extends Controller
                 $data = [
                     'title' => "new_message",
                     'body' => $bodyData, 
-                    'icon' => asset($user['image'])
+                    'icon' => asset($user['image']),
+
                 ];
                  $pushdata = [
                     'title' => "You have received a new message from ".$user['username'],
                     'body' =>  $request['content'], 
-                    'icon' => asset($user['image'])
+                    'icon' => asset($user['image']),
+                     "click_action" => 'https://app.frimetime.com/app/groups',
                 ];
                 $this->send_push($to, $pushdata);
                 $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
