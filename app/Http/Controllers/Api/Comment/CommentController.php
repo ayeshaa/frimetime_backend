@@ -73,6 +73,8 @@ class CommentController extends Controller
             ]);
 
             $frime = Frime::where(['id' => $request['frime_id']])->get()->first();
+            if($frime->user_id != $user_id)
+            {
              $to = User::where(['id' => $frime->user_id])->get()->first()->deviceKey;
                 $bodyData=['content' => $request['content'], 'from' => $user['username'], 'frime'=>$frime->title ];
                 $data = [
@@ -94,6 +96,7 @@ class CommentController extends Controller
                     'toUserID' => $touserID,
                     'message' => $dataString  
                 ]);
+                }
             $invites = Invite::where(['frime_id' => $frime->id])->get();
             foreach ($invites as $invite) {
             if($invite->guest_id != $user_id)

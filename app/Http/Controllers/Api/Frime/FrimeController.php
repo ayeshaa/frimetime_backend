@@ -241,7 +241,7 @@ class FrimeController extends Controller
            if (!empty($request['ownfrimes'])) {
             $user = Auth::user();
             $ownfrimes = [];
-            $invites = Invite::where(['guest_id' => $user['id'], 'status'=> 1, 'isaccepted' => true])->get();
+            $invites = Invite::where(['guest_id' => $user['id'], 'status'=> "1", 'isaccepted' => true])->get();
             $frimes = Frime::where(['user_id' => $user['id']])->get();
             if (count($invites) > 0) {
                 foreach ($invites as $invite) {
