@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\In;
+use Carbon\Carbon;
 
 class FrimeController extends Controller
 {
@@ -293,10 +294,58 @@ class FrimeController extends Controller
         }
         $frimes = $frimes->get();
         foreach ($frimes as $frime){
+        
             $members = Invite::where(['frime_id'=>$frime->id])->get();
+             $currentFrimeowner = User::where(['id' => $frime->user_id])->get()->first();
             $frime->member = $members;
-            $start_dateTime= $frime->created_at->toDateString().' '.$frime->start_at;
-            $frime->start_at = $start_dateTime;
+              $frime->owner = $currentFrimeowner;
+              //$newDateFormat = $frime->created_at->format('yy/m/d');
+           // $start_dateTime= $newDateFormat.' '.$frime->start_at;
+            //$frime->start_at = $start_dateTime;
+             
+
+             $start_dateTime= $frime->created_at->toDateString().' '.$frime->start_at;
+             $frime->start_at = $start_dateTime;
+           
+           
+            $date = Carbon::now();
+            
+           if($frime->start_at > $date)
+            {
+                $minutes = $date->diffInMinutes($frime->start_at); // 226
+                $hursToStart = $this->convertMinuteToHours($minutes);
+                $frime->TimeToStartinHours = $hursToStart;
+                if($hursToStart <=1)
+                {
+                      $friends = $this->get_friends_list($user['id']);
+                       foreach ($friends as $friend)
+                       {
+                           $to = User::where(['id' => $friend['id']])->get()->first()->deviceKey;
+                           $touserID =  User::where(['id' => $friend['id']])->get()->first()->id;
+                            $NewFrimebodyData= $user['username'] . " Frime is about to start in less than an hour!";
+                            $data = [
+                                'title' => "frime_start1",
+                                'body' =>  $NewFrimebodyData, 
+                                'icon' => asset($user['image'])
+                            ];
+                
+                            $pushdata = [
+                                'title' => "FRIMETIME!",
+                                'body' =>  $NewFrimebodyData, 
+                                'icon' => asset($user['image']),
+                                "click_action" => 'https://app.frimetime.com/app/groups',
+                            ];
+                
+                            $this->send_push($to, $pushdata, $frime->title);
+                            $dataString = json_encode($data);
+                             Notification::create([
+                                'todeviceKey' =>  $to,
+                                'toUserID' => $touserID,
+                                'message' => $dataString  
+                            ]);
+                       }
+                }
+            }
         }
         return response()->json([
             'code' => 200,
@@ -306,7 +355,11 @@ class FrimeController extends Controller
             'data' => $frimes
         ]);
     }
-
+    //Converting minutes to hours
+    public function convertMinuteToHours($minutes)
+    {
+        return $minutes / 60;
+    }
 //invite friend to frime
     public function invite(Request $request)
     {
@@ -565,10 +618,23 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
         }
         $guest = Invite::where(['id' => $request->request_id])->get()->first();
         try {
-            if ($agree == 'yes') {
-             $guest->status ="1";
+            if ($agree == 'yes')
+            {
+             $guest = Invite::find($request->request_id);
+             $guest->status = "1";
              $guest->isaccepted = true;
              $guest->save();
+             $userinFrime =  User::where(['id' => $guest->guest_id])->get()->first();
+             $content = $userinFrime["username"].' just joined the FRIME';
+                     Comment::create([
+                        'frime_id' => $guest['frime_id'],
+                        'guest_id' => $guest->guest_id,
+                        'parent_id' => 0,
+                        'content' => $content,
+                         'likes' => 0,
+                         'status'=>0,
+                         'isleft' => 1,
+                        ]);
                  
             $to = User::where(['id' => $guest->guest_id])->get()->first()->deviceKey;
             $frime = Frime::where(['id'=>$guest->frime_id])->get()->first();
