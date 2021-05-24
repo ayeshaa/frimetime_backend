@@ -197,6 +197,22 @@ class FrimeController extends Controller
                     $frime->member = $members;
                     $start_dateTime= $frime->created_at->toDateString().' '.$frime->start_at;
                     $frime->start_at = $start_dateTime;
+                    $frime->is_requested = false;
+                    $frime->is_accepted = false;
+                    if($members != null)
+                    {
+                        $IsrequestedorAccepted = Invite::where(['guest_id' => $user_id, 'frime_id'=> $frime->id])->get()->first();
+                        if($IsrequestedorAccepted != null && $IsrequestedorAccepted->isaccepted == 1 && $IsrequestedorAccepted->status ==1)
+                        {
+                             $frime->is_accepted = true;
+                        }
+                        else if($IsrequestedorAccepted != null && $IsrequestedorAccepted->isaccepted == 0 && $IsrequestedorAccepted->status ==0)
+                        {
+                        $frime->is_requested = true;
+                        }
+
+                        
+                    }
                 }
                 $friend->frimes = $frimes;
             }
@@ -239,13 +255,16 @@ class FrimeController extends Controller
                 'data' => $all
             ]);
         }
-           if (!empty($request['ownfrimes'])) {
+           if (!empty($request['ownfrimes']))
+           {
             $user = Auth::user();
             $ownfrimes = [];
             $invites = Invite::where(['guest_id' => $user['id'], 'status'=> "1", 'isaccepted' => true])->get();
             $frimes = Frime::where(['user_id' => $user['id']])->get();
-            if (count($invites) > 0) {
-                foreach ($invites as $invite) {
+            if (count($invites) > 0)
+            {
+                foreach ($invites as $invite)
+                {
                     $frime = Frime::where(['id' => $invite->frime_id])->get()->first();
                     if($frime!=null){
                         $members = Invite::where(['frime_id' => $frime->id])->get();
@@ -259,7 +278,8 @@ class FrimeController extends Controller
                     }
                 }
             }
-             if (count($frimes) > 0) {
+             if (count($frimes) > 0)
+             {
                 foreach ($frimes as $frime) {
                     if($frime!=null){
                         $members = Invite::where(['frime_id' => $frime->id])->get();
@@ -307,43 +327,47 @@ class FrimeController extends Controller
              $start_dateTime= $frime->created_at->toDateString().' '.$frime->start_at;
              $frime->start_at = $start_dateTime;
            
-           
+           if($frime->starting_notification == false)
+           {
             $date = Carbon::now();
             
-           if($frime->start_at > $date)
-            {
-                $minutes = $date->diffInMinutes($frime->start_at); // 226
-                $hursToStart = $this->convertMinuteToHours($minutes);
-                $frime->TimeToStartinHours = $hursToStart;
-                if($hursToStart <=1)
+               if($frime->start_at > $date)
                 {
-                      $friends = $this->get_friends_list($user['id']);
-                       foreach ($friends as $friend)
-                       {
-                           $to = User::where(['id' => $friend['id']])->get()->first()->deviceKey;
-                           $touserID =  User::where(['id' => $friend['id']])->get()->first()->id;
-                            $NewFrimebodyData= $user['username'] . " Frime is about to start in less than an hour!";
-                            $data = [
-                                'title' => "frime_start1",
-                                'body' =>  $NewFrimebodyData, 
-                                'icon' => asset($user['image'])
-                            ];
+                    $minutes = $date->diffInMinutes($frime->start_at); // 226
+                    $hursToStart = $this->convertMinuteToHours($minutes);
+                    $frime->TimeToStartinHours = $hursToStart;
+                    if($hursToStart <=1 )
+                    {
+                          $friends = $this->get_friends_list($user['id']);
+                           foreach ($friends as $friend)
+                           {
+                               $to = User::where(['id' => $friend['id']])->get()->first()->deviceKey;
+                               $touserID =  User::where(['id' => $friend['id']])->get()->first()->id;
+                                $NewFrimebodyData= $user['username'] . " Frime is about to start in less than an hour!";
+                                $data = [
+                                    'title' => "frime_start1",
+                                    'body' =>  $NewFrimebodyData, 
+                                    'icon' => asset($user['image'])
+                                ];
                 
-                            $pushdata = [
-                                'title' => "FRIMETIME!",
-                                'body' =>  $NewFrimebodyData, 
-                                'icon' => asset($user['image']),
-                                "click_action" => 'https://app.frimetime.com/app/groups',
-                            ];
+                                $pushdata = [
+                                    'title' => "FRIMETIME!",
+                                    'body' =>  $NewFrimebodyData, 
+                                    'icon' => asset($user['image']),
+                                    "click_action" => 'https://app.frimetime.com/app/groups',
+                                ];
                 
-                            $this->send_push($to, $pushdata, $frime->title);
-                            $dataString = json_encode($data);
-                             Notification::create([
-                                'todeviceKey' =>  $to,
-                                'toUserID' => $touserID,
-                                'message' => $dataString  
-                            ]);
-                       }
+                                $this->send_push($to, $pushdata, $frime->title);
+                                $dataString = json_encode($data);
+                                 Notification::create([
+                                    'todeviceKey' =>  $to,
+                                    'toUserID' => $touserID,
+                                    'message' => $dataString  
+                                ]);
+                           }
+                           $frime->starting_notification = true;
+                           $frime->save();
+                    }
                 }
             }
         }
@@ -515,7 +539,8 @@ class FrimeController extends Controller
         $invite = Invite::where([
                 'frime_id' => $request->frime_id,
             ])->get()->count();
-        if ($frime->max == $invite) {
+        if ($frime->max == $invite)
+        {
             return \response()->json([
                 'code' => 422,
                 'error' => [
@@ -523,7 +548,8 @@ class FrimeController extends Controller
                 ]
             ]);
         }
-        if ($frime->user_id == $user_id) {
+        if ($frime->user_id == $user_id)
+        {
             return \response()->json([
                 'code' => 422,
                 'error' => [
@@ -531,7 +557,8 @@ class FrimeController extends Controller
                 ]
             ]);
         }
-        try {
+        try
+        {
             $invite = Invite::where([
                 'frime_id' => $request->frime_id,
                 'guest_id' => $user_id,
@@ -558,13 +585,16 @@ class FrimeController extends Controller
             $touserID =  User::where(['id' => $frime->user_id])->get()->first()->id;
 
 $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime_title" => $frime->title];
-            $data = [
+
+            $data =
+            [
                 "title" => "join_request",
                 "body" => $bodyData,
                 "icon" => asset($user['image'])
             ];
             $pushDataBody= $user['username']." wants to join to your frime ".$frime->title;
-             $pushdata = [
+             $pushdata =
+             [
                 "title" => "Join Request",
                 "body" => $pushDataBody,
                 "icon" => asset($user['image']),
@@ -574,7 +604,8 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
             $response = $this->send_push($to, $pushdata, "Join Request");
 
             $dataString = json_encode($data);
-                 Notification::create([
+                 Notification::create(
+                 [
                     'todeviceKey' =>  $to,
                     'toUserID' => $touserID,
                     'message' => $dataString,

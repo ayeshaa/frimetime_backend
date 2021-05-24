@@ -11,13 +11,14 @@ use App\Invite;
 use App\Comment;
 use App\User;
 use App\Notification;
-use App\FriendsList;
 use App\Http\Controllers\Controller;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\In;
+
+use Illuminate\Console\Command;
 
 class Kernel extends ConsoleKernel
 {
@@ -40,7 +41,8 @@ class Kernel extends ConsoleKernel
     {
         // $schedule->command('inspire')->hourly();
 
-        $schedule->call(function () {
+        $schedule->call(function ()
+        {
             //DB::table('recent_users')->delete();
 
                Frime::create([
@@ -153,5 +155,41 @@ class Kernel extends ConsoleKernel
         $response = curl_exec($ch);
 
         return $response;
+    }
+}
+
+
+class ScheduleWorkCommand extends Command
+{
+    /**
+     * The console command name.
+     *
+     * @var string
+     */
+    protected $name = 'schedule:work';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Start the schedule worker';
+
+    /**
+     * Execute the console command.
+     *
+     * @return void
+     */
+    public function handle()
+    {
+        $this->info('Schedule worker started successfully.');
+
+        while (true) {
+            if (now()->second === 0) {
+                $this->call('schedule:run');
+            }
+
+            sleep(1);
+        }
     }
 }
