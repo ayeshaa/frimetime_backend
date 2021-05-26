@@ -208,7 +208,7 @@ class FrimeController extends Controller
                         }
                         else if($IsrequestedorAccepted != null && $IsrequestedorAccepted->isaccepted == 0 && $IsrequestedorAccepted->status ==0)
                         {
-                        $frime->is_requested = true;
+                            $frime->is_requested = true;
                         }
 
                         
@@ -649,7 +649,19 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
         }
         $guest = Invite::where(['id' => $request->request_id])->get()->first();
         try {
-            if ($agree == 'yes')
+            if ($agree == 'no' ) {
+                 $guest = Invite::find($request->request_id);
+                    $guest->status = "2";
+                     $guest->save();
+                    return \response()->json([
+                    'code' => 200,
+                    'success' =>
+                    [
+                        'msg' => 'Success'
+                    ]
+                    ]);
+            }
+            else if ($agree == 'yes')
             {
              $guest = Invite::find($request->request_id);
              $guest->status = "1";
@@ -672,57 +684,55 @@ $bodyData= [ "request_id"=>  $invite->id , "from" =>  $user['username'] , "frime
             if( $guest != null)
             {
 
-                $bodyData=['result' => $guest->status, 'from' => $user['username'], 'frime_title'  => $frime['title']];
-                $data = [
-                   
-                    'title' => "accepted_join_request",
-                    'body' => $bodyData, //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
-                    'icon' => asset($user['image'])
-                ];
-                $pushdata = [
-                    'title' => "Request accepted",
-                    'body' => $user['username']." accepted your friend request", //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
-                    'icon' => asset($user['image']),
-                     "click_action" => 'https://app.frimetime.com/app/groups',
-                ];
-                //return $data;
-                $this->send_push($to, $pushdata, "Request accepted");
-                $touserID =  User::where(['id' => $guest->guest_id])->get()->first()->id;
-                $dataString = json_encode($data);
-                     Notification::create([
-                        'todeviceKey' =>  $to,
-                        'toUserID' => $touserID,
-                        'message' => $dataString  
-                    ]);
-        
-                $invites = Invite::where(['guest_id' => $frime->id])->get();
-                foreach ($invites as $invite){
-                    $to = User::where(['id' => $invite->guest_id])->get()->first()->deviceKey;
-                    $bodyData=['new_user_id' => $user['id'], 'new_user' => $user['username'], 'from' => $frime->title ];
+                    $bodyData=['result' => $guest->status, 'from' => $user['username'], 'frime_title'  => $frime['title']];
                     $data = [
-                        'title' => "new_guest",
-                        'body' => $bodyData, // "{'new_user_id':'".$user['id']."','new_user':'".$user['username']."','from':'".$frime->title."'}",
+                   
+                        'title' => "accepted_join_request",
+                        'body' => $bodyData, //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
                         'icon' => asset($user['image'])
                     ];
                     $pushdata = [
-                        'title' => "New guest",
-                        'body' => $bodyData, // "{'new_user_id':'".$user['id']."','new_user':'".$user['username']."','from':'".$frime->title."'}",
+                        'title' => "Request accepted",
+                        'body' => $user['username']." accepted your friend request", //"{'result':'" . $guest->status . "', 'from':'".$frime['title']."'}",
                         'icon' => asset($user['image']),
                          "click_action" => 'https://app.frimetime.com/app/groups',
                     ];
-                    $pdata = json_encode($data);
-                    $this->send_push($to, $pushdata, "New guest");
-                    $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
-                $dataString = json_encode($data);
-                     Notification::create([
-                        'todeviceKey' =>  $to,
-                        'toUserID' => $touserID,
-                        'message' => $dataString  
-                    ]);
-                }
-                } elseif ($agree == 'no') {
-                    $guest->status = 2;
-                     $guest->save();
+                    //return $data;
+                    $this->send_push($to, $pushdata, "Request accepted");
+                    $touserID =  User::where(['id' => $guest->guest_id])->get()->first()->id;
+                    $dataString = json_encode($data);
+                         Notification::create([
+                            'todeviceKey' =>  $to,
+                            'toUserID' => $touserID,
+                            'message' => $dataString  
+                        ]);
+        
+                    $invites = Invite::where(['guest_id' => $frime->id])->get();
+                        foreach ($invites as $invite)
+                        {
+                            $to = User::where(['id' => $invite->guest_id])->get()->first()->deviceKey;
+                            $bodyData=['new_user_id' => $user['id'], 'new_user' => $user['username'], 'from' => $frime->title ];
+                            $data = [
+                                'title' => "new_guest",
+                                'body' => $bodyData, // "{'new_user_id':'".$user['id']."','new_user':'".$user['username']."','from':'".$frime->title."'}",
+                                'icon' => asset($user['image'])
+                            ];
+                            $pushdata = [
+                                'title' => "New guest",
+                                'body' => $bodyData, // "{'new_user_id':'".$user['id']."','new_user':'".$user['username']."','from':'".$frime->title."'}",
+                                'icon' => asset($user['image']),
+                                 "click_action" => 'https://app.frimetime.com/app/groups',
+                            ];
+                            $pdata = json_encode($data);
+                            $this->send_push($to, $pushdata, "New guest");
+                            $touserID =  User::where(['id' => $invite->guest_id])->get()->first()->id;
+                             $dataString = json_encode($data);
+                             Notification::create([
+                                'todeviceKey' =>  $to,
+                                'toUserID' => $touserID,
+                                'message' => $dataString  
+                            ]);
+                        }
             }
         }
             return \response()->json([

@@ -2,16 +2,11 @@
   "ExpandedNodes": [
     "",
     "\\app",
-    "\\vendor",
-    "\\vendor\\laravel",
-    "\\vendor\\laravel\\framework",
-    "\\vendor\\laravel\\framework\\src",
-    "\\vendor\\laravel\\framework\\src\\Illuminate",
-    "\\vendor\\laravel\\framework\\src\\Illuminate\\Console",
-    "\\vendor\\laravel\\framework\\src\\Illuminate\\Console\\Scheduling",
-    "\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation",
-    "\\vendor\\laravel\\framework\\src\\Illuminate\\Foundation\\Bootstrap"
+    "\\app\\Http",
+    "\\app\\Http\\Controllers",
+    "\\app\\Http\\Controllers\\Api",
+    "\\app\\Http\\Controllers\\Api\\Frime"
   ],
-  "SelectedNode": "\\vendor\\laravel\\framework\\src\\Illuminate\\Console\\Scheduling\\ScheduleRunCommand.php",
+  "SelectedNode": "\\app\\Http\\Controllers\\Api\\Frime",
   "PreviewInSolutionExplorer": false
 }
